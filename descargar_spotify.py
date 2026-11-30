@@ -113,6 +113,9 @@ def run(args: argparse.Namespace) -> int:
         "overwrites": False,
         "extractor_args": extractor_args,
         "remote_components": ["ejs:github"],
+        "sleep_interval_requests": 0.75,
+        "sleep_interval": 10,
+        "max_sleep_interval": 20,
         "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}],
     }) as ydl:
         for track in tracks:
@@ -126,6 +129,7 @@ def run(args: argparse.Namespace) -> int:
             query = f'{" ".join(track["artists"])} {track["title"]} official audio'
             print(f"[{index}/{catalog['total_items']}] Buscando: {query}", flush=True)
             fatal_error = False
+            rate_limited = False
             try:
                 ydl.params["quiet"] = True
                 ydl.params["no_warnings"] = True
@@ -150,6 +154,7 @@ def run(args: argparse.Namespace) -> int:
                 print(f"  Error: {error}", flush=True)
                 failed += 1
                 fatal_error = is_fatal_environment_error(error)
+                rate_limited = "rate-limited by youtube" in str(error).lower()
             try:
                 write_state(state_path, state)
             except OSError as error:
@@ -159,6 +164,9 @@ def run(args: argparse.Namespace) -> int:
                 return 1
             if fatal_error:
                 print("Se detuvo por un error del entorno. Cierra y vuelve a abrir a-Shell antes de reanudar.", flush=True)
+                break
+            if rate_limited:
+                print("YouTube limitó temporalmente esta sesión. Espera hasta una hora antes de reanudar.", flush=True)
                 break
 
     print(f"Terminadas ahora: {completed}; fallidas ahora: {failed}. Estado: {state_path}")

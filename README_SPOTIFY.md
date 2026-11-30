@@ -41,6 +41,10 @@ Los MP3 se guardan en `canciones_spotify/`. El programa procesa una canción a l
 
 La versión actual reutiliza una sola sesión de `yt-dlp` y se detiene si a-Shell se queda sin archivos disponibles. Cierra a-Shell por completo, vuelve a abrirla y sustituye **solo** `descargar_spotify.py` por la versión más reciente de este repositorio. Conserva `canciones_spotify/` y `estado.json`; después ejecuta `python3 descargar_spotify.py`. Los MP3 existentes se omiten automáticamente. El error de certificado `curl (77)` puede aparecer como consecuencia del mismo agotamiento; si reaparece nada más abrir a-Shell, comprueba que la aplicación esté actualizada.
 
+### Si YouTube limita temporalmente la sesión
+
+Si aparece «The current session has been rate-limited by YouTube», deja de intentar descargas y espera hasta una hora antes de reanudar. La versión actual se detiene al detectar ese mensaje y aplica las pausas recomendadas por `yt-dlp`: 0,75 segundos entre solicitudes y entre 10 y 20 segundos antes de cada descarga. Estas pausas reducen las solicitudes seguidas, pero no garantizan que YouTube retire el límite. Ejecuta de nuevo `python3 descargar_spotify.py` tras la espera; conservará los MP3 existentes e intentará las canciones pendientes.
+
 La selección automática usa título, artista y duración. Revísala si necesitas una versión específica; algunas pistas pueden no tener una coincidencia fiable. Si falta `ffmpeg` o la conversión falla, actualiza a-Shell. Una lista de 1.160 archivos puede ocupar varios gigabytes.
 
 ## Actualizar el catálogo desde un ordenador
