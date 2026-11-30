@@ -133,11 +133,13 @@ def run(args: argparse.Namespace) -> int:
             try:
                 ydl.params["quiet"] = True
                 ydl.params["no_warnings"] = True
+                ydl.params["extract_flat"] = "in_playlist"
                 try:
                     result = ydl.extract_info(f"ytsearch5:{query}", download=False)
                 finally:
                     ydl.params["quiet"] = False
                     ydl.params["no_warnings"] = False
+                    ydl.params.pop("extract_flat", None)
                 video = choose_video(track, (result or {}).get("entries") or [])
                 if video is None:
                     raise RuntimeError("No se encontró una coincidencia fiable")

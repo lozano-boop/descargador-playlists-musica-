@@ -93,8 +93,10 @@ class DownloaderLifecycleTest(unittest.TestCase):
 
             def extract_info(self, url, download=False):
                 if url.startswith("ytsearch5:"):
+                    assert self.params.get("extract_flat") == "in_playlist"
                     return {"entries": [{"id": "video", "title": url[10:], "uploader": "Artist"}]}
                 if download:
+                    assert self.params.get("extract_flat") is None
                     template = self.params["outtmpl"]
                     if isinstance(template, dict):
                         template = template["default"]
