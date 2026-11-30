@@ -126,7 +126,7 @@ def run(args: argparse.Namespace) -> int:
             if mp3_path.exists():
                 print(f"[{index}/{catalog['total_items']}] Ya existe: {track['title']}", flush=True)
                 continue
-            query = f'{" ".join(track["artists"])} {track["title"]} official audio'
+            query = f'{" ".join(track["artists"])} {track["title"]}'
             print(f"[{index}/{catalog['total_items']}] Buscando: {query}", flush=True)
             fatal_error = False
             rate_limited = False
