@@ -3,16 +3,20 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+if [[ -d "$HOME/.local/bin" ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
+fi
 python_bin=""
 for candidate in python3 python3.14 python3.13 python3.12 python3.11; do
-    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1; then
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11) or sys.version_info.releaselevel != "final")' >/dev/null 2>&1; then
         python_bin="$candidate"
         break
     fi
 done
 if [[ -z "$python_bin" ]]; then
-    echo "No se encontró Python 3.11 o posterior. Comprueba tu versión con: python3 --version" >&2
-    echo "Instala Python 3.11+ y su módulo venv, o usa Ubuntu 24.04 o posterior." >&2
+    echo "No se encontró Python 3.11 estable o posterior. Comprueba con: python3.11 --version" >&2
+    echo "Ubuntu 22.04 puede ofrecer Python 3.11.0rc1, que es preliminar e incompatible con yt-dlp actual." >&2
+    echo "Instala Python 3.12 estable: https://docs.astral.sh/uv/guides/install-python/" >&2
     exit 1
 fi
 echo "Usando $("$python_bin" --version)"

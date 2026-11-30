@@ -11,12 +11,16 @@ sudo apt update
 sudo apt install python3 python3-venv ffmpeg unzip
 ```
 
-Si tu Ubuntu usa Python 3.10 por defecto, necesitas instalar Python 3.11 o posterior y su paquete `venv`. El script buscará automáticamente `python3.11`, `python3.12` o `python3.13` aunque `python3` siga apuntando a 3.10. Comprueba primero qué tienes disponible:
+Si tu Ubuntu usa Python 3.10 por defecto, necesitas Python 3.11 **estable** o posterior. El paquete `python3.11` de Ubuntu 22.04 puede instalar 3.11.0rc1, una versión preliminar que `yt-dlp` actual no acepta. Puedes instalar Python 3.12 estable con [uv](https://docs.astral.sh/uv/getting-started/installation/) sin reemplazar el Python del sistema:
 
 ```sh
-python3 --version
-python3.11 --version
+curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh
+sh /tmp/uv-install.sh
+"$HOME/.local/bin/uv" python install 3.12
+"$HOME/.local/bin/python3.12" --version
 ```
+
+El script busca automáticamente el nuevo ejecutable en `~/.local/bin`.
 
 Instala [Deno](https://docs.deno.com/runtime/getting_started/installation/) siguiendo su guía oficial. Comprueba que `deno --version` funcione en la terminal. El script también detecta Deno instalado en `~/.deno/bin/deno`.
 
