@@ -4,11 +4,18 @@ El archivo `spotify_ubuntu.zip` incluye este programa, el catálogo de la lista 
 
 ## Preparar Ubuntu
 
-Usa Ubuntu 24.04 o posterior. Instala Python, el módulo de entornos virtuales, `ffmpeg` y `unzip`:
+En Ubuntu 24.04 o posterior, instala Python, el módulo de entornos virtuales, `ffmpeg` y `unzip`:
 
 ```sh
 sudo apt update
 sudo apt install python3 python3-venv ffmpeg unzip
+```
+
+Si tu Ubuntu usa Python 3.10 por defecto, necesitas instalar Python 3.11 o posterior y su paquete `venv`. El script buscará automáticamente `python3.11`, `python3.12` o `python3.13` aunque `python3` siga apuntando a 3.10. Comprueba primero qué tienes disponible:
+
+```sh
+python3 --version
+python3.11 --version
 ```
 
 Instala [Deno](https://docs.deno.com/runtime/getting_started/installation/) siguiendo su guía oficial. Comprueba que `deno --version` funcione en la terminal. El script también detecta Deno instalado en `~/.deno/bin/deno`.
