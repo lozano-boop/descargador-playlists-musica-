@@ -55,6 +55,11 @@ def write_state(path: Path, state: dict) -> None:
     temporary.replace(path)
 
 
+def is_fatal_environment_error(error: Exception) -> bool:
+    message = str(error).lower()
+    return "too many open files" in message or "error setting certificate verify locations" in message
+
+
 def configure_ios_runtime() -> dict:
     """Usa el controlador jsc de a-Shell que evita abrir la app de YouTube."""
     if sys.platform not in {"darwin", "ios"}:
@@ -100,45 +105,61 @@ def run(args: argparse.Namespace) -> int:
 
     completed = 0
     failed = 0
-    for track in tracks:
-        key = track["id"]
-        index = track["index"]
-        filename = f'{index:04d} - {safe_name(" & ".join(track["artists"]))} - {safe_name(track["title"])} [{key}]'
-        mp3_path = output / (filename + ".mp3")
-        if mp3_path.exists():
-            print(f"[{index}/{catalog['total_items']}] Ya existe: {track['title']}", flush=True)
-            continue
-        query = f'{" ".join(track["artists"])} {track["title"]} official audio'
-        print(f"[{index}/{catalog['total_items']}] Buscando: {query}", flush=True)
-        try:
-            with YoutubeDL({"quiet": True, "no_warnings": True, "extract_flat": False,
-                            "extractor_args": extractor_args, "remote_components": ["ejs:github"]}) as search:
-                result = search.extract_info(f"ytsearch5:{query}", download=False)
-            video = choose_video(track, (result or {}).get("entries") or [])
-            if video is None:
-                raise RuntimeError("No se encontró una coincidencia fiable")
-            video_url = video.get("webpage_url") or f'https://www.youtube.com/watch?v={video["id"]}'
-            with YoutubeDL({
-                "format": "bestaudio/best",
-                "outtmpl": str(output / (filename.replace("%", "%%") + ".%(ext)s")),
-                "noplaylist": True,
-                "continuedl": True,
-                "overwrites": False,
-                "extractor_args": extractor_args,
-                "remote_components": ["ejs:github"],
-                "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}],
-            }) as downloader:
-                code = downloader.download([video_url])
-            if code != 0 or not mp3_path.exists():
-                raise RuntimeError("La descarga o conversión a MP3 falló")
-            state["completed"][key] = {"index": index, "youtube": video_url}
-            state["failed"].pop(key, None)
-            completed += 1
-        except Exception as error:
-            state["failed"][key] = {"index": index, "title": track["title"], "error": str(error)}
-            print(f"  Error: {error}", flush=True)
-            failed += 1
-        write_state(state_path, state)
+    with YoutubeDL({
+        "format": "bestaudio/best",
+        "outtmpl": {"default": str(output / "%(id)s.%(ext)s")},
+        "noplaylist": True,
+        "continuedl": True,
+        "overwrites": False,
+        "extractor_args": extractor_args,
+        "remote_components": ["ejs:github"],
+        "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}],
+    }) as ydl:
+        for track in tracks:
+            key = track["id"]
+            index = track["index"]
+            filename = f'{index:04d} - {safe_name(" & ".join(track["artists"]))} - {safe_name(track["title"])} [{key}]'
+            mp3_path = output / (filename + ".mp3")
+            if mp3_path.exists():
+                print(f"[{index}/{catalog['total_items']}] Ya existe: {track['title']}", flush=True)
+                continue
+            query = f'{" ".join(track["artists"])} {track["title"]} official audio'
+            print(f"[{index}/{catalog['total_items']}] Buscando: {query}", flush=True)
+            fatal_error = False
+            try:
+                ydl.params["quiet"] = True
+                ydl.params["no_warnings"] = True
+                try:
+                    result = ydl.extract_info(f"ytsearch5:{query}", download=False)
+                finally:
+                    ydl.params["quiet"] = False
+                    ydl.params["no_warnings"] = False
+                video = choose_video(track, (result or {}).get("entries") or [])
+                if video is None:
+                    raise RuntimeError("No se encontró una coincidencia fiable")
+                video_url = video.get("webpage_url") or f'https://www.youtube.com/watch?v={video["id"]}'
+                ydl.params["outtmpl"]["default"] = str(output / (filename.replace("%", "%%") + ".%(ext)s"))
+                ydl.extract_info(video_url, download=True)
+                if not mp3_path.exists():
+                    raise RuntimeError("La descarga o conversión a MP3 falló")
+                state["completed"][key] = {"index": index, "youtube": video_url}
+                state["failed"].pop(key, None)
+                completed += 1
+            except Exception as error:
+                state["failed"][key] = {"index": index, "title": track["title"], "error": str(error)}
+                print(f"  Error: {error}", flush=True)
+                failed += 1
+                fatal_error = is_fatal_environment_error(error)
+            try:
+                write_state(state_path, state)
+            except OSError as error:
+                if not is_fatal_environment_error(error):
+                    raise
+                print("a-Shell se quedó sin archivos disponibles. Cierra y vuelve a abrir a-Shell antes de reanudar.", flush=True)
+                return 1
+            if fatal_error:
+                print("Se detuvo por un error del entorno. Cierra y vuelve a abrir a-Shell antes de reanudar.", flush=True)
+                break
 
     print(f"Terminadas ahora: {completed}; fallidas ahora: {failed}. Estado: {state_path}")
     return 1 if failed else 0

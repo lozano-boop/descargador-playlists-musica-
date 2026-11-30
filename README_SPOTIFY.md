@@ -37,6 +37,10 @@ Después vuelve a ejecutar `python3 descargar_spotify.py --hasta 1` y comprueba 
 
 Los MP3 se guardan en `canciones_spotify/`. El programa procesa una canción a la vez, registra aciertos y errores en `canciones_spotify/estado.json` y omite los MP3 existentes al volver a ejecutarlo. Mantén a-Shell abierta durante la descarga. Para descargar solo un tramo, usa `--desde 101 --hasta 200`.
 
+### Si aparece «Too many open files»
+
+La versión actual reutiliza una sola sesión de `yt-dlp` y se detiene si a-Shell se queda sin archivos disponibles. Cierra a-Shell por completo, vuelve a abrirla y sustituye **solo** `descargar_spotify.py` por la versión más reciente de este repositorio. Conserva `canciones_spotify/` y `estado.json`; después ejecuta `python3 descargar_spotify.py`. Los MP3 existentes se omiten automáticamente. El error de certificado `curl (77)` puede aparecer como consecuencia del mismo agotamiento; si reaparece nada más abrir a-Shell, comprueba que la aplicación esté actualizada.
+
 La selección automática usa título, artista y duración. Revísala si necesitas una versión específica; algunas pistas pueden no tener una coincidencia fiable. Si falta `ffmpeg` o la conversión falla, actualiza a-Shell. Una lista de 1.160 archivos puede ocupar varios gigabytes.
 
 ## Actualizar el catálogo desde un ordenador
