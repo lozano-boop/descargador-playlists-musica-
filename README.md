@@ -7,6 +7,8 @@ Este repositorio incluye dos programas en Python:
 
 Para usarlo en iPhone, descarga los archivos desde el repositorio y guárdalos en **Archivos → En mi iPhone → a-Shell**. El paquete `spotify_iphone.zip` reúne los archivos necesarios para la lista de Spotify.
 
+Para usarlo en Ubuntu, descarga `spotify_ubuntu.zip` y sigue la [guía de Ubuntu](README_UBUNTU.md).
+
 ## Lista de YouTube
 
 Descarga el audio de [esta lista](https://www.youtube.com/playlist?list=PLqvmqnj3qSsKQ_BdUVr_keFSgXRdsxxSi) como archivos MP3, numerados según el orden de la lista. Usa [yt-dlp](https://github.com/yt-dlp/yt-dlp), un proyecto de código abierto cuyo repositorio se puede consultar y reutilizar.
