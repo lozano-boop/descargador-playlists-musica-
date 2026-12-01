@@ -9,6 +9,8 @@ Para usarlo en iPhone, descarga los archivos desde el repositorio y guárdalos e
 
 Para usarlo en Ubuntu, descarga `spotify_ubuntu.zip` y sigue la [guía de Ubuntu](README_UBUNTU.md).
 
+Para la [segunda lista de Spotify](https://open.spotify.com/playlist/1fM752kWljAz2qQvTRjO7h), usa el paquete separado `spotify_1fM752kWljAz2qQvTRjO7h_ubuntu.zip` y sus [instrucciones](README_LISTA_1fM752kWljAz2qQvTRjO7h.md).
+
 ## Lista de YouTube
 
 Descarga el audio de [esta lista](https://www.youtube.com/playlist?list=PLqvmqnj3qSsKQ_BdUVr_keFSgXRdsxxSi) como archivos MP3, numerados según el orden de la lista. Usa [yt-dlp](https://github.com/yt-dlp/yt-dlp), un proyecto de código abierto cuyo repositorio se puede consultar y reutilizar.
